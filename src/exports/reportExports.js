@@ -1,0 +1,8 @@
+import * as XLSX from 'xlsx'
+import { jsPDF } from 'jspdf'
+import { downloadBlob, todayISO } from '../utils/helpers'
+
+export const rowsFromState = ({ records, students }) => records.slice(0, 1000).map((r) => ({ Date: r.markedAt.slice(0,10), Student: r.studentName, RollNo: r.rollNo, Class: r.className, Section: r.section, Subject: r.subject, Status: r.status, Source: r.source, Synced: r.synced ? 'Yes' : 'Pending', AttendancePct: students.find((s) => s.id === r.studentId)?.attendancePct ?? '' }))
+export function exportCSV(state) { const rows = rowsFromState(state); const headers = Object.keys(rows[0] || { Date: '', Student: '' }); const csv = [headers.join(','), ...rows.map((row) => headers.map((h) => `"${String(row[h] ?? '').replaceAll('"','""')}"`).join(','))].join('\n'); downloadBlob(new Blob([csv], { type: 'text/csv' }), `presently-report-${todayISO()}.csv`) }
+export function exportExcel(state) { const ws = XLSX.utils.json_to_sheet(rowsFromState(state)); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Attendance'); XLSX.writeFile(wb, `presently-report-${todayISO()}.xlsx`) }
+export function exportPDF(state) { const doc = new jsPDF(); const rows = rowsFromState(state).slice(0, 28); doc.setFontSize(18); doc.text('Presently Attendance Report', 14, 18); doc.setFontSize(10); doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 26); let y = 36; rows.forEach((r, i) => { if (y > 280) { doc.addPage(); y = 18 } doc.text(`${i + 1}. ${r.Date} • ${r.Student} • ${r.Class}-${r.Section} • ${r.Subject} • ${r.Status}`, 14, y); y += 8 }); doc.save(`presently-report-${todayISO()}.pdf`) }

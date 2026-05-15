@@ -1,0 +1,19 @@
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Area, AreaChart } from 'recharts'
+import { percent } from '../utils/helpers'
+import { useAppStore } from '../store/useAppStore'
+
+export function useAnalyticsData() {
+  const { records, classes, subjects, students } = useAppStore()
+  const dailyMap = records.reduce((m, r) => { const d = r.markedAt.slice(0,10); m[d] ??= { date: d.slice(5), present: 0, absent: 0 }; m[d][r.status === 'present' ? 'present' : 'absent']++; return m }, {})
+  const daily = Object.values(dailyMap).slice(-14)
+  const classWise = classes.map((c) => { const rs = records.filter((r) => r.className === c); return { className: c, attendance: percent(rs.filter((r) => r.status === 'present').length, rs.length), total: rs.length } })
+  const subjectWise = subjects.map((s) => { const rs = records.filter((r) => r.subject === s); return { subject: s, attendance: percent(rs.filter((r) => r.status === 'present').length, rs.length) } })
+  const low = students.filter((s) => s.attendancePct < 75).slice(0, 8).map((s) => ({ name: s.name.split(' ')[0], attendance: s.attendancePct }))
+  const heatmap = ['Mon','Tue','Wed','Thu','Fri','Sat'].map((day, i) => ({ day, morning: 70 + ((i * 9) % 25), noon: 62 + ((i * 13) % 30), evening: 58 + ((i * 17) % 36) }))
+  return { daily, classWise, subjectWise, low, heatmap }
+}
+export function AttendanceTrend() { const { daily } = useAnalyticsData(); return <ResponsiveContainer width="100%" height={260}><AreaChart data={daily}><defs><linearGradient id="present" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#4f46e5" stopOpacity={0.35}/><stop offset="95%" stopColor="#4f46e5" stopOpacity={0}/></linearGradient></defs><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0"/><XAxis dataKey="date"/><YAxis/><Tooltip/><Area type="monotone" dataKey="present" stroke="#4f46e5" fill="url(#present)" strokeWidth={3}/><Line type="monotone" dataKey="absent" stroke="#f43f5e" strokeWidth={2}/></AreaChart></ResponsiveContainer> }
+export function ClassChart() { const { classWise } = useAnalyticsData(); return <ResponsiveContainer width="100%" height={260}><BarChart data={classWise}><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0"/><XAxis dataKey="className"/><YAxis domain={[0,100]}/><Tooltip/><Bar dataKey="attendance" radius={[10,10,0,0]} fill="#10b981"/></BarChart></ResponsiveContainer> }
+export function SubjectPie() { const { subjectWise } = useAnalyticsData(); const colors = ['#4f46e5','#06b6d4','#10b981','#f59e0b','#ef4444','#8b5cf6','#14b8a6','#f97316']; return <ResponsiveContainer width="100%" height={260}><PieChart><Tooltip/><Pie data={subjectWise} dataKey="attendance" nameKey="subject" outerRadius={95} label>{subjectWise.map((_, i) => <Cell key={i} fill={colors[i % colors.length]}/>)}</Pie></PieChart></ResponsiveContainer> }
+export function LowAttendanceChart() { const { low } = useAnalyticsData(); return <ResponsiveContainer width="100%" height={260}><BarChart data={low} layout="vertical"><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0"/><XAxis type="number" domain={[0,100]}/><YAxis dataKey="name" type="category" width={70}/><Tooltip/><Bar dataKey="attendance" fill="#f43f5e" radius={[0,10,10,0]}/></BarChart></ResponsiveContainer> }
+export function HeatmapChart() { const { heatmap } = useAnalyticsData(); return <div className="grid grid-cols-3 gap-3">{['morning','noon','evening'].map((slot) => <div key={slot}><p className="mb-2 text-xs font-black uppercase text-slate-500">{slot}</p>{heatmap.map((h) => <div key={h.day} className="mb-2 flex items-center gap-2"><span className="w-8 text-xs font-bold">{h.day}</span><div className="h-8 flex-1 rounded-lg" style={{ background: `rgba(79,70,229,${h[slot]/100})` }} /><span className="w-9 text-xs font-bold">{h[slot]}%</span></div>)}</div>)}</div> }
