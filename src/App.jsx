@@ -1,0 +1,11 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import AppLayout from './layouts/AppLayout'
+import Dashboard from './pages/Dashboard'
+import AdminPanel from './pages/AdminPanel'
+import TeacherPanel from './pages/TeacherPanel'
+import StudentPanel from './pages/StudentPanel'
+import Sessions from './pages/Sessions'
+import Analytics from './pages/Analytics'
+import Reports from './pages/Reports'
+import Settings from './pages/Settings'
+export default function App(){ return <Routes><Route element={<AppLayout/>}><Route index element={<Dashboard/>}/><Route path="admin" element={<AdminPanel/>}/><Route path="teacher" element={<TeacherPanel/>}/><Route path="student" element={<StudentPanel/>}/><Route path="sessions" element={<Sessions/>}/><Route path="analytics" element={<Analytics/>}/><Route path="reports" element={<Reports/>}/><Route path="settings" element={<Settings/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Route></Routes> }

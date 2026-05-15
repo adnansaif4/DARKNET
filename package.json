@@ -1,0 +1,32 @@
+{
+  "name": "presently-attendance-prototype",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "live": "node scripts/serve-live.mjs",
+    "serve:static": "python3 -m http.server 5173 --directory dist --bind 0.0.0.0"
+  },
+  "dependencies": {
+    "vite": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-router-dom": "latest",
+    "zustand": "latest",
+    "qrcode.react": "latest",
+    "html5-qrcode": "latest",
+    "recharts": "latest",
+    "jspdf": "latest",
+    "xlsx": "latest",
+    "lucide-react": "latest",
+    "clsx": "latest"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17",
+    "postcss": "latest",
+    "autoprefixer": "latest"
+  }
+}

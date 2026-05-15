@@ -1,0 +1,4 @@
+export default function MetricCard({ title, value, sub, icon: Icon, tone = 'indigo' }) {
+  const tones = { indigo: 'from-indigo-500 to-violet-500', emerald: 'from-emerald-500 to-teal-500', sky: 'from-sky-500 to-cyan-500', rose: 'from-rose-500 to-pink-500', amber: 'from-amber-500 to-orange-500' }
+  return <div className="card overflow-hidden relative"><div className={`absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gradient-to-br ${tones[tone]} opacity-10`} /><div className="flex items-center justify-between"><div><p className="text-sm font-semibold text-slate-500">{title}</p><p className="mt-2 text-3xl font-black text-slate-900">{value}</p><p className="mt-1 text-xs font-medium text-slate-500">{sub}</p></div>{Icon && <div className={`rounded-2xl bg-gradient-to-br ${tones[tone]} p-3 text-white shadow-lg`}><Icon className="h-6 w-6"/></div>}</div></div>
+}
